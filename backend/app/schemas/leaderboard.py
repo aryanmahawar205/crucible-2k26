@@ -14,6 +14,7 @@ class RunMetrics(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class LeaderboardEntry(BaseModel):
+    rank: int
     contestant_id: UUID
     handle: str
     best_score: Decimal
