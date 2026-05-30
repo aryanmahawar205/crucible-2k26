@@ -6,10 +6,21 @@ from app.redis_client import RedisClient
 from app.services.container_manager import ContainerManager
 from app.database import async_session_factory
 from app.models.submission import Submission
+from app.services.ingester import TelemetryIngester
 
 logger = logging.getLogger(__name__)
 
 async def ingest():
+    # Start the telemetry ingester as a long-running background task
+    telemetry_ingester = TelemetryIngester()
+    telemetry_task = asyncio.create_task(telemetry_ingester.run())
+
+    # Track the background task
+    _tasks = getattr(asyncio, "_background_tasks", set())
+    _tasks.add(telemetry_task)
+    telemetry_task.add_done_callback(_tasks.discard)
+    setattr(asyncio, "_background_tasks", _tasks)
+
     redis = await RedisClient.get_client()
     stream_name = "submission-events"
     group_name = "container-manager"
