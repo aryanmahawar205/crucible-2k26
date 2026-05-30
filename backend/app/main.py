@@ -6,6 +6,7 @@ from app.database import engine
 from app.redis_client import RedisClient
 import logging
 from app.workers.ingester_worker import ingest
+from app.workers.scoring_worker import score_worker
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -28,6 +29,11 @@ async def lifespan(app: FastAPI):
     background_tasks.add(ingester_task)
     ingester_task.add_done_callback(background_tasks.discard)
 
+    # Start the scoring worker
+    scoring_task = asyncio.create_task(score_worker())
+    background_tasks.add(scoring_task)
+    scoring_task.add_done_callback(background_tasks.discard)
+
     yield
 
     logger.info("Shutting down...")
@@ -44,9 +50,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Crucible API", lifespan=lifespan)
 
     app.include_router(health.router, tags=["health"])
-    # Adjusted prefix to /api/v1/submissions
     app.include_router(submissions.router, prefix="/api/v1/submissions", tags=["submissions"])
-    app.include_router(benchmarks.router, prefix="/benchmarks", tags=["benchmarks"])
+    app.include_router(benchmarks.router, prefix="/api/v1", tags=["benchmarks"])
     app.include_router(leaderboard.router, prefix="/leaderboard", tags=["leaderboard"])
     app.include_router(websocket.router, prefix="/ws", tags=["websocket"])
 
