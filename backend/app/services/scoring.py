@@ -5,7 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text, select
 from app.models.metric import RunScore, Metric
 from app.models.benchmark import Benchmark
+from app.models.submission import Submission
+from app.models.contestant import Contestant
 from app.redis_client import RedisClient
+from app.metrics import crucible_leaderboard_score
 
 class ScoringEngine:
     async def compute_score(self, db: AsyncSession, run_id: UUID) -> RunScore:
@@ -77,6 +80,14 @@ class ScoringEngine:
 
         # 6. Update Redis Sorted Set
         await redis.zadd("leaderboard", {submission_id: total_score})
+
+        # Also update Prometheus metric for the contestant
+        # We need to get contestant_id from submission to set the label
+        stmt = select(Contestant.handle).select_from(Submission).join(Contestant, Submission.contestant_id == Contestant.id).where(Submission.id == run.submission_id)
+        res = await db.execute(stmt)
+        handle = res.scalars().first()
+        if handle:
+            crucible_leaderboard_score.labels(contestant=handle).set(total_score)
 
         # 7. Publish to Redis Pub/Sub
         rank = await redis.zrevrank("leaderboard", submission_id)

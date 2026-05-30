@@ -2,10 +2,12 @@ import asyncio
 import json
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 import logging
+from datetime import datetime, timezone
 
 from app.redis_client import RedisClient
 from app.services.leaderboard_service import LeaderboardService
 from app.database import async_session_factory
+from app.metrics import crucible_websocket_clients
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -19,11 +21,13 @@ class ConnectionManager:
         await websocket.accept()
         async with self._lock:
             self.active_connections.append(websocket)
+            crucible_websocket_clients.set(len(self.active_connections))
 
     async def disconnect(self, websocket: WebSocket):
         async with self._lock:
             if websocket in self.active_connections:
                 self.active_connections.remove(websocket)
+                crucible_websocket_clients.set(len(self.active_connections))
 
     async def broadcast(self, message: str):
         async with self._lock:
@@ -41,7 +45,7 @@ manager = ConnectionManager()
 
 @router.get("/health")
 async def router_health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok", "service": "websocket", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 @router.websocket("/leaderboard")
 async def websocket_endpoint(websocket: WebSocket):

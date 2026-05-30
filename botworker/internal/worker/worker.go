@@ -14,8 +14,30 @@ import (
 	"time"
 
 	"github.com/HdrHistogram/hdrhistogram-go"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/go-redis/v9"
 )
+
+var (
+	requestsSentTotal = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "requests_sent_total",
+		Help: "Total number of HTTP requests sent by the bot worker.",
+	})
+	activeWorkers = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "active_workers",
+		Help: "Number of currently active worker pools.",
+	})
+	p99LatencyNs = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "p99_latency_ns",
+		Help: "The 99th percentile latency of requests in nanoseconds.",
+	})
+)
+
+func init() {
+	prometheus.MustRegister(requestsSentTotal)
+	prometheus.MustRegister(activeWorkers)
+	prometheus.MustRegister(p99LatencyNs)
+}
 
 type BenchmarkJob struct {
 	RunID        string
@@ -45,6 +67,9 @@ func NewWorkerPool(job BenchmarkJob, rdb *redis.Client) *WorkerPool {
 }
 
 func (wp *WorkerPool) Run(ctx context.Context) {
+	activeWorkers.Inc()
+	defer activeWorkers.Dec()
+
 	interval := time.Second / time.Duration(wp.job.RPSTarget)
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
@@ -124,6 +149,8 @@ func (wp *WorkerPool) sendRequest(client *http.Client) {
 	wp.mu.Unlock()
 
 	wp.totalReqs.Add(1)
+	requestsSentTotal.Inc()
+
 	if !isValid {
 		wp.errors.Add(1)
 	}
@@ -156,6 +183,8 @@ func (wp *WorkerPool) emitStats(ctx context.Context) {
 			p50 := wp.histogram.ValueAtQuantile(50)
 			p99 := wp.histogram.ValueAtQuantile(99)
 			wp.mu.Unlock()
+
+			p99LatencyNs.Set(float64(p99))
 
 			total := wp.totalReqs.Load()
 			hashKey := fmt.Sprintf("run:%s", wp.job.RunID)

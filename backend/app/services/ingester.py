@@ -10,6 +10,7 @@ from sqlalchemy import insert
 from app.redis_client import RedisClient
 from app.database import async_session_factory
 from app.models.metric import Metric
+from app.metrics import crucible_ingester_buffer_size
 
 logger = logging.getLogger(__name__)
 
@@ -158,6 +159,8 @@ class TelemetryIngester:
                 self._recent_latencies[run_id].append(latency_ns)
                 buffer_len = len(self._buffer)
 
+            crucible_ingester_buffer_size.set(buffer_len)
+
             await redis.hincrby(f"run:{run_id}", "requests_sent", 1)
 
             if buffer_len >= self.BATCH_SIZE:
@@ -173,6 +176,8 @@ class TelemetryIngester:
 
             rows_to_insert = self._buffer
             self._buffer = []
+
+            crucible_ingester_buffer_size.set(0)
 
             acks_to_process = self._pending_acks
             self._pending_acks = defaultdict(list)

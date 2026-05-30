@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import List, Optional
 import uuid
+from datetime import datetime, timezone
 
 from app.database import get_db
 from app.models.contestant import Contestant
@@ -87,4 +88,4 @@ async def get_submission_stats(
 
 @router.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    return {"status": "ok", "service": "submissions", "timestamp": datetime.now(timezone.utc).isoformat()}
