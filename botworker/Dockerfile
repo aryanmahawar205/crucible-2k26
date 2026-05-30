@@ -1,11 +1,11 @@
-FROM golang:1.22 AS builder
+FROM golang:1.22-alpine AS builder
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download || true
 COPY . .
 RUN go build -o botworker main.go
 
-FROM debian:bookworm-slim
+FROM alpine:latest
 WORKDIR /app
 COPY --from=builder /app/botworker .
-CMD ["./botworker"]
+ENTRYPOINT ["/app/botworker"]
