@@ -1,32 +1,85 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
 *.so
-*.dylib
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.eggs/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
 
-# Test binary, built with `go test -c`
-*.test
+# ============================================================
+# Go
+# ============================================================
+botworker/botworker
+botworker/*.exe
+botworker/*.test
+botworker/*.out
 
-# Code coverage profiles and other test artifacts
-*.out
-coverage.*
-*.coverprofile
-profile.cov
+# ============================================================
+# Node / Frontend
+# ============================================================
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+*.tsbuildinfo
+.npm
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
-# Go workspace file
-go.work
-go.work.sum
-
-# env file
+# ============================================================
+# Environment & Secrets
+# ============================================================
 .env
+.env.local
+.env.*.local
+!.env.example
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# ============================================================
+# Docker
+# ============================================================
+*.tar
+*.tar.gz
+submission_artifacts/
+
+# ============================================================
+# Database
+# ============================================================
+*.sqlite
+*.sqlite3
+pgdata/
+redisdata/
+
+# ============================================================
+# IDE & OS
+# ============================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Logs
+# ============================================================
+*.log
+logs/
+
+# ============================================================
+# Alembic
+# ============================================================
+# Keep versions tracked, ignore nothing in migrations
