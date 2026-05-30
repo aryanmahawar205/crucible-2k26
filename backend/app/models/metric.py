@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, BigInt, Integer, Text, Boolean, DateTime, Numeric, ForeignKey, Index
+from sqlalchemy import Column, BIGINT as BigInt, Integer, Text, Boolean, DateTime, Numeric, ForeignKey, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.database import Base
