@@ -2,6 +2,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from datetime import datetime, timezone
 from app.database import get_db
 from app.schemas.benchmark import BenchmarkCreate, BenchmarkResponse
 from app.services.orchestrator import BenchmarkOrchestrator
@@ -69,4 +70,5 @@ async def abort_run(run_id: UUID, authorization: str = Header(None)):
     return {"status": "aborted"}
 
 @router.get("/health")
-async def router_health() -> dict: return {"status": "ok"}
+async def router_health() -> dict:
+    return {"status": "ok", "service": "benchmarks", "timestamp": datetime.now(timezone.utc).isoformat()}

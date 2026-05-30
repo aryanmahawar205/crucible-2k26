@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 from app.models.submission import Submission
 from app.config import settings
 from app.redis_client import RedisClient
+from app.metrics import crucible_submissions_total
 
 # Initialize MinIO client
 parsed_minio_url = urlparse(settings.MINIO_URL)
@@ -55,6 +56,8 @@ async def create_submission(db: AsyncSession, contestant_id: uuid.UUID, file: Up
     db.add(submission)
     await db.commit()
     await db.refresh(submission)
+
+    crucible_submissions_total.labels(status="pending").inc()
 
     redis = await RedisClient.get_client()
     await redis.xadd(

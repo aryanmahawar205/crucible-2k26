@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 from app.config import settings
 from app.redis_client import RedisClient
+from app.metrics import crucible_container_boot_seconds
 
 class ContainerManager:
     def __init__(self):
@@ -82,6 +83,7 @@ class ContainerManager:
             }
 
     async def build_and_run(self, submission_id: str, artifact_path: str, language: str) -> dict:
+        start_time = time.time()
         result = await asyncio.to_thread(self._build_and_run_sync, submission_id, artifact_path, language)
 
         port = result["port"]
@@ -105,6 +107,9 @@ class ContainerManager:
             # Clean up before raising
             await self.stop_and_remove(submission_id)
             raise Exception(f"Container for submission {submission_id} failed health check")
+
+        boot_duration = time.time() - start_time
+        crucible_container_boot_seconds.observe(boot_duration)
 
         return result
 

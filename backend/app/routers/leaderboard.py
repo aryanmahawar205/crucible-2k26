@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
+from datetime import datetime, timezone
 
 from app.database import get_db
 from app.services.leaderboard_service import LeaderboardService
@@ -27,4 +28,4 @@ async def get_rank(submission_id: str):
 
 @router.get("/health")
 async def router_health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok", "service": "leaderboard", "timestamp": datetime.now(timezone.utc).isoformat()}

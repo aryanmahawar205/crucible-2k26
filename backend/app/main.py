@@ -8,6 +8,8 @@ import logging
 from app.workers.ingester_worker import ingest
 from app.workers.scoring_worker import score_worker
 from app.routers.websocket import redis_broadcaster
+from prometheus_fastapi_instrumentator import Instrumentator
+from sqlalchemy import text
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -20,10 +22,14 @@ async def lifespan(app: FastAPI):
     logger.info("Starting up...")
     # Initialize DB (just ensuring connection pool works)
     async with engine.begin() as conn:
+        await conn.execute(text("SELECT 1"))
         logger.info("DB engine connected.")
     # Initialize Redis
-    await RedisClient.get_client()
+    redis = await RedisClient.get_client()
+    await redis.ping()
     logger.info("Redis client connected.")
+
+    logger.info("Crucible backend ready")
 
     # Start the ingester worker
     ingester_task = asyncio.create_task(ingest())
@@ -67,5 +73,7 @@ def create_app() -> FastAPI:
     # Let me modify to prefix="/api/v1/leaderboard" to match the instruction.
     app.include_router(leaderboard.router, prefix="/api/v1/leaderboard", tags=["leaderboard"])
     app.include_router(websocket.router, prefix="/ws", tags=["websocket"])
+
+    Instrumentator().instrument(app).expose(app)
 
     return app

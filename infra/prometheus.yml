@@ -2,6 +2,12 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  - job_name: 'crucible'
+  - job_name: 'crucible-backend'
     static_configs:
       - targets: ['backend:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'crucible-botworker'
+    static_configs:
+      - targets: ['botworker:9090']
+    metrics_path: '/metrics'
