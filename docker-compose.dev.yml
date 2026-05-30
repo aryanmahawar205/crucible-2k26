@@ -1,0 +1,16 @@
+version: '3.8'
+# Additional overrides for dev
+services:
+  backend:
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:create_app --host 0.0.0.0 --port 8000 --reload --factory
+
+  frontend:
+    build:
+      context: ./frontend
+      target: builder
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 3000
