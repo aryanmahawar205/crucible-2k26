@@ -74,12 +74,15 @@ services:
         condition: service_healthy
 
   frontend:
+    depends_on:
+      backend:
+        condition: service_healthy
     build:
       context: ./frontend
       args:
         - VITE_API_URL=http://localhost:8000
     ports:
-      - "3000:3000"
+      - "3000:80"
     environment:
       - VITE_API_URL=http://localhost:8000
     healthcheck:

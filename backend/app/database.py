@@ -7,8 +7,6 @@ async_session_factory = async_sessionmaker(engine, expire_on_commit=False, class
 
 Base = declarative_base()
 
-# Import models so Alembic autogenerate sees them
-from app.models import Contestant, Submission, Benchmark, Metric, RunScore
 
 async def get_db():
     async with async_session_factory() as session:

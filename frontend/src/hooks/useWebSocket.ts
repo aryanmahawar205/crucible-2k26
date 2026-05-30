@@ -3,7 +3,7 @@ import { WSMessage } from '../types';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
 
-export const useWebSocket = (url: string = 'ws://localhost:8000/ws/leaderboard') => {
+export const useWebSocket = (url: string = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/leaderboard`) => {
   const [lastMessage, setLastMessage] = useState<WSMessage | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected');
   const wsRef = useRef<WebSocket | null>(null);

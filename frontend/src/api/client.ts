@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { SubmissionResponse, BenchmarkConfig, BenchmarkResponse, LeaderboardResponse } from '../types';
 
-const API_BASE_URL = 'http://localhost:8000/api/v1';
+const API_BASE_URL = '/api/v1';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

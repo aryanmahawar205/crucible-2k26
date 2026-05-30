@@ -62,10 +62,10 @@ def upgrade() -> None:
 
     # metrics
     op.create_table('metrics',
-    sa.Column('id', sa.BigInt(), autoincrement=True, nullable=False),
+    sa.Column('id', sa.BigInteger(), autoincrement=True, nullable=False),
     sa.Column('run_id', postgresql.UUID(as_uuid=True), nullable=False),
     sa.Column('worker_id', sa.Text(), nullable=True),
-    sa.Column('latency_ns', sa.BigInt(), nullable=False),
+    sa.Column('latency_ns', sa.BigInteger(), nullable=False),
     sa.Column('http_status', sa.Integer(), nullable=True),
     sa.Column('is_valid', sa.Boolean(), nullable=True),
     sa.Column('error_reason', sa.Text(), nullable=True),
@@ -77,9 +77,9 @@ def upgrade() -> None:
     # run_scores
     op.create_table('run_scores',
     sa.Column('run_id', postgresql.UUID(as_uuid=True), nullable=False),
-    sa.Column('p50_latency_ns', sa.BigInt(), nullable=True),
-    sa.Column('p90_latency_ns', sa.BigInt(), nullable=True),
-    sa.Column('p99_latency_ns', sa.BigInt(), nullable=True),
+    sa.Column('p50_latency_ns', sa.BigInteger(), nullable=True),
+    sa.Column('p90_latency_ns', sa.BigInteger(), nullable=True),
+    sa.Column('p99_latency_ns', sa.BigInteger(), nullable=True),
     sa.Column('avg_tps', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('peak_tps', sa.Numeric(precision=10, scale=2), nullable=True),
     sa.Column('error_rate', sa.Numeric(precision=5, scale=4), nullable=True),
