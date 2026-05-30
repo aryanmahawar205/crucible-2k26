@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic-settings
+redis[asyncio]
+docker
+minio
+prometheus-fastapi-instrumentator
+python-multipart
+aiofiles
+celery[redis]
+websockets
