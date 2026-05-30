@@ -12,3 +12,4 @@ python-multipart
 aiofiles
 celery[redis]
 websockets
+aiohttp
