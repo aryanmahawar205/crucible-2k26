@@ -7,6 +7,7 @@ from app.redis_client import RedisClient
 import logging
 from app.workers.ingester_worker import ingest
 from app.workers.scoring_worker import score_worker
+from app.routers.websocket import redis_broadcaster
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -34,6 +35,11 @@ async def lifespan(app: FastAPI):
     background_tasks.add(scoring_task)
     scoring_task.add_done_callback(background_tasks.discard)
 
+    # Start the websocket broadcaster
+    broadcaster_task = asyncio.create_task(redis_broadcaster())
+    background_tasks.add(broadcaster_task)
+    broadcaster_task.add_done_callback(background_tasks.discard)
+
     yield
 
     logger.info("Shutting down...")
@@ -52,7 +58,14 @@ def create_app() -> FastAPI:
     app.include_router(health.router, tags=["health"])
     app.include_router(submissions.router, prefix="/api/v1/submissions", tags=["submissions"])
     app.include_router(benchmarks.router, prefix="/api/v1", tags=["benchmarks"])
-    app.include_router(leaderboard.router, prefix="/leaderboard", tags=["leaderboard"])
+    # Note: leaderboard prefix doesn't have /api/v1 prefix based on instructions, but earlier instructions say:
+    # GET /api/v1/leaderboard
+    # Wait, the instruction said:
+    # "GET /api/v1/leaderboard?limit=20&offset=0"
+    # Looking at the original main.py, it was:
+    # app.include_router(leaderboard.router, prefix="/leaderboard", tags=["leaderboard"])
+    # Let me modify to prefix="/api/v1/leaderboard" to match the instruction.
+    app.include_router(leaderboard.router, prefix="/api/v1/leaderboard", tags=["leaderboard"])
     app.include_router(websocket.router, prefix="/ws", tags=["websocket"])
 
     return app
